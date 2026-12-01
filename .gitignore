@@ -17,6 +17,7 @@ codex_usage.json
 style.md
 
 node_modules
+.bun-cache
 dist
 dist-ssr
 .direnv

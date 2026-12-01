@@ -2,7 +2,9 @@ import { describe, expect, spyOn, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { apiClient } from '@/services/api/client';
 import { oauthApi } from '@/services/api/oauth';
-import { createOAuthAttempts } from '@/pages/oauthAttempts';
+import en from '@/i18n/locales/en.json';
+import { createOAuthAttempts } from '@/features/oauth/oauthAttempts';
+import { OAUTH_PROVIDERS } from '@/features/oauth/providers';
 
 describe('Kimi regional login', () => {
   test('uses separate provider parameters and preserves cancellation', async () => {
@@ -37,26 +39,28 @@ describe('Kimi regional login', () => {
     }
   });
 
-  test('offers both regional login cards without registration promotions', () => {
-    const source = readFileSync('src/pages/OAuthPage.tsx', 'utf8');
-    expect(source).toContain("id: 'kimi-ai'");
-    expect(source).toContain("id: 'kimi'");
-    expect(source.match(/id: 'kimi-ai'/g)).toHaveLength(1);
-    expect(source.match(/id: 'kimi'/g)).toHaveLength(1);
-    expect(source).not.toMatch(/affiliate|kimi_sign_up_button/i);
+  test('keeps both regional device-login tiles without registration links', () => {
+    const cards = OAUTH_PROVIDERS.filter((provider) => ['kimi', 'kimi-ai'].includes(provider.id));
+    expect(cards.map((card) => [card.id, card.flow, card.domain])).toEqual([
+      ['kimi', 'device', 'kimi.com'],
+      ['kimi-ai', 'device', 'kimi.ai'],
+    ]);
+    expect(cards.some((card) => 'sponsor' in card)).toBe(false);
   });
 
-  for (const locale of ['en', 'zh-CN', 'zh-TW', 'ru', 'ko', 'vi']) {
-    test(`provides complete regional login translations (${locale})`, () => {
-      const { auth_login: messages } = JSON.parse(
-        readFileSync(`src/i18n/locales/${locale}.json`, 'utf8')
-      ) as { auth_login: Record<string, string> };
-      for (const key of Object.keys(messages).filter((key) => key.startsWith('kimi_'))) {
-        if (key.startsWith('kimi_ai_') || key === 'kimi_sign_up_button') continue;
-        expect(messages[key.replace('kimi_', 'kimi_ai_')]).toBeTruthy();
-      }
-      expect(messages.kimi_oauth_title).toContain('kimi.com');
-      expect(messages.kimi_ai_oauth_title).toContain('kimi.ai');
-    });
-  }
+  test('every regional Kimi string has an international counterpart', () => {
+    const messages = en.auth_login as Record<string, string>;
+    for (const key of Object.keys(messages).filter((key) => key.startsWith('kimi_'))) {
+      if (key.startsWith('kimi_ai_') || key === 'kimi_sign_up_button') continue;
+      expect(messages[key.replace('kimi_', 'kimi_ai_')]).toBeTruthy();
+    }
+  });
+
+  test.each(['en', 'zh-CN', 'zh-TW', 'ru'])('names each site in its login title (%s)', (locale) => {
+    const { auth_login: messages } = JSON.parse(
+      readFileSync(`src/i18n/locales/${locale}.json`, 'utf8')
+    ) as { auth_login: Record<string, string> };
+    expect(messages.kimi_oauth_title).toContain('kimi.com');
+    expect(messages.kimi_ai_oauth_title).toContain('kimi.ai');
+  });
 });

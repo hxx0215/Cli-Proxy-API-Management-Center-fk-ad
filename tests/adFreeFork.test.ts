@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import i18n from '@/i18n';
 import { ProxyUrlField } from '@/features/config/components/fields/sharedFields';
 import { CLAUDE_API_BASE_URL } from '@/features/providers/claudeApi';
-import { ProviderCategoryList } from '@/features/providers/components/ProviderCategoryList';
+import { BrandTabs } from '@/features/providers/components/BrandTabs';
 import { PROVIDER_BRAND_ORDER } from '@/features/providers/descriptors';
 import type { ProviderSnapshot } from '@/features/providers/types';
 import { useProviderWorkbench } from '@/features/providers/useProviderWorkbench';
@@ -16,7 +16,7 @@ import { DEFAULT_VISUAL_VALUES } from '@/types/visualConfig';
 
 const readSource = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const PROMOTION_PATTERN =
-  /sponsor|affiliate|bestproxy|apimart|apikey\.fun|\bcode0\b|fenno.?ai|qiniu|lmu.?ai|infistar|[?&]aff=/i;
+  /sponsor|affiliate|bestproxy|apimart|apikey\.fun|\bcode0\b|fenno.?ai|qiniu|lmu.?ai|infistar|ai.?code.?mirror|[?&]aff=/i;
 
 describe('ad-free fork', () => {
   test('keeps runtime sources, translations, and documentation free of promotions', () => {
@@ -35,6 +35,10 @@ describe('ad-free fork', () => {
       'src/features/config/sponsors.ts',
       'src/features/providers/kimi.ts',
       'src/features/providers/sponsorDefinitions.ts',
+      'src/features/providers/sponsorBundle.ts',
+      'src/features/providers/aiCodeMirror.ts',
+      'src/features/oauth/components/SponsorCard.tsx',
+      'src/assets/icons/ai-code-mirror.png',
       'src/assets/icons/bestproxy.png',
       'assets/apimart-en.png',
       'assets/apimart-zh.png',
@@ -46,10 +50,12 @@ describe('ad-free fork', () => {
   test('renders ClaudeAPI alongside ordinary providers without a quick-access promotion', () => {
     const groups = PROVIDER_BRAND_ORDER.map((id) => ({ id, resources: [] }));
     const markup = renderToStaticMarkup(
-      createElement(ProviderCategoryList, {
+      createElement(BrandTabs, {
         groups,
         activeBrand: 'claudeApi',
         onSelect: () => {},
+        tabId: (brand: string) => `tab-${brand}`,
+        panelId: 'provider-panel',
       })
     );
 
@@ -64,10 +70,10 @@ describe('ad-free fork', () => {
       'openaiCompatibility',
       'claudeApi',
     ]);
-    expect(markup.match(/<aside\b/g)).toHaveLength(1);
+    expect(markup).toContain('role="tablist"');
     expect(markup.match(/<button\b/g)).toHaveLength(groups.length);
     expect(markup).toContain(i18n.t('providersPage.providerNames.claudeApi'));
-    expect(markup).toContain('aria-current="page"');
+    expect(markup).toContain('aria-selected="true"');
   });
 
   test('keeps the proxy field usable without registration links', () => {
@@ -92,6 +98,7 @@ describe('ad-free fork', () => {
       'https://api.fenno.ai/v1',
       'https://api.qnaigc.com/v1',
       'https://api.lmuai.com/v1',
+      'https://aicodemirror.com/v1',
       'https://api.moonshot.cn/v1',
       'https://api.moonshot.ai/v1',
       'https://api.moonshot.cn/anthropic',
@@ -146,7 +153,7 @@ describe('ad-free fork', () => {
   });
 
   test('preserves normal Kimi OAuth and removes the sponsor-only quick-start route', () => {
-    expect(readSource('src/pages/OAuthPage.tsx')).toMatch(/kind: 'builtin',\s+id: 'kimi'/);
+    expect(readSource('src/features/oauth/providers.ts')).toMatch(/kind: 'builtin',\s+id: 'kimi'/);
     expect(readSource('src/router/MainRoutes.tsx')).not.toContain('/quick-start');
   });
 

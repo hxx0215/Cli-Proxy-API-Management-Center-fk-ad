@@ -79,11 +79,11 @@ Upgrade the backend first and back up `config.yaml`. The backend returns the v8 
 | **Plugins** | Access plugin management when the connected backend advertises support. |
 | **System** | Check for updates, inspect available models, and clear local login data. |
 
-Supports **English, 简体中文, 繁體中文, Русский, 한국어, and Tiếng Việt**, with browser-language detection and a manual language switch. Responsive layouts support desktop, tablet, and mobile use in modern Chrome, Firefox, Safari, and Edge.
+Supports **English, 简体中文, 繁體中文, Русский, 한국어, Tiếng Việt, and Türkçe**, with browser-language detection and a manual language switch. Responsive layouts support desktop, tablet, and mobile use in modern Chrome, Firefox, Safari, and Edge.
 
 ## Deployment
 
-To build your own single-file UI, use **Bun 1.3.14**:
+To build your own single-file UI, use **Bun 1.4.3**:
 
 ```bash
 bun install --frozen-lockfile

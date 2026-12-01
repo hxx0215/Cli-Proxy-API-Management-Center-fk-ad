@@ -1,7 +1,7 @@
+import { CLAUDE_API_DISPLAY_NAME } from './claudeApi';
 import type { GeminiKeyConfig, OpenAIProviderConfig, ProviderKeyConfig } from '@/types';
 import { hasDisableAllModelsRule, stripDisableAllModelsRule } from '@/components/providers/utils';
 import { maskApiKey } from '@/utils/format';
-import { CLAUDE_API_DISPLAY_NAME } from './claudeApi';
 import type { ProviderBrand, ProviderResource, ProviderResourceSelector } from './types';
 
 const countHeaders = (headers?: Record<string, string>): number =>
@@ -102,14 +102,6 @@ export function claudeToResource(config: ProviderKeyConfig, index: number): Prov
   return providerKeyToResource('claude', config, index);
 }
 
-export function claudeApiToResource(config: ProviderKeyConfig, index: number): ProviderResource {
-  const resource = providerKeyToResource('claudeApi', config, index);
-  return {
-    ...resource,
-    name: CLAUDE_API_DISPLAY_NAME,
-  };
-}
-
 export function vertexToResource(config: ProviderKeyConfig, index: number): ProviderResource {
   return providerKeyToResource('vertex', config, index);
 }
@@ -142,4 +134,9 @@ export function openaiToResource(config: OpenAIProviderConfig, index: number): P
     selector: { brand: 'openaiCompatibility', name, index: sourceIndex },
     raw: config,
   };
+}
+
+export function claudeApiToResource(config: ProviderKeyConfig, index: number): ProviderResource {
+  const resource = providerKeyToResource('claudeApi', config, index);
+  return { ...resource, name: CLAUDE_API_DISPLAY_NAME };
 }
